@@ -1,0 +1,27 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Microservices App</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px; }
+    button { padding: 10px 20px; background: #0070f3; color: white; border: none;
+             border-radius: 6px; cursor: pointer; font-size: 16px; }
+    #result { margin-top: 20px; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Docker Microservices Demo</h1>
+  <button onclick="fetchData()">Ping Backend</button>
+  <div id="result"></div>
+
+  <script>
+    async function fetchData() {
+      const res = await fetch('/api/');
+      const data = await res.json();
+      document.getElementById('result').innerText =
+        data.message + " | Visits: " + data.visit_count;
+    }
+  </script>
+</body>
+</html>

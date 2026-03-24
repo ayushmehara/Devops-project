@@ -1,0 +1,54 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # The Nginx reverse proxy — the front door of your app
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"       # Your laptop port 80 → container port 80
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - app-network
+
+  # The React/HTML frontend
+  frontend:
+    build: ./frontend
+    networks:
+      - app-network
+
+  # The Flask backend
+  backend:
+    build: ./backend
+    networks:
+      - app-network
+    depends_on:
+      - redis
+      - mongodb
+
+  # Redis cache
+  redis:
+    image: redis:alpine
+    platform: linux/amd64      # We use a ready-made image, no Dockerfile needed
+    networks:
+      - app-network
+
+  # MongoDB database
+  mongodb:
+    image: mongo:6
+    platform: linux/amd64   
+    volumes:
+      - mongo-data:/data/db   # Persist data even if container restarts
+    networks:
+      - app-network
+
+# All containers share this virtual network so they can talk to each other
+networks:
+  app-network:
+    driver: bridge
+
+# Named volume so MongoDB data survives container restarts
+volumes:
+  mongo-data:
